@@ -3,311 +3,299 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ArschBenchys - The 3D Printing Memory Card Game</title>
+<title>Benchy Shipping Co. - Digital Tabletop Edition</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-  body { background-color: #161920; color: #f1f5f9; display: flex; flex-direction: column; align-items: center; padding: 16px; min-height: 100vh; }
-  h1 { color: #ff6b35; letter-spacing: 2px; text-transform: uppercase; font-size: 1.9rem; margin-bottom: 4px; text-shadow: 0 3px 6px rgba(0,0,0,0.6); }
-  .subtitle { color: #94a3b8; font-size: 0.9rem; margin-bottom: 16px; text-align: center; }
+  body { background-color: #0b192c; color: #f1f5f9; display: flex; flex-direction: column; align-items: center; padding: 14px; min-height: 100vh; }
+  h1 { color: #ff6b35; letter-spacing: 2px; text-transform: uppercase; font-size: 1.8rem; margin-bottom: 4px; text-shadow: 0 3px 6px rgba(0,0,0,0.6); }
+  .subtitle { color: #94a3b8; font-size: 0.9rem; margin-bottom: 14px; text-align: center; }
 
-  .layout { display: flex; flex-wrap: wrap; gap: 20px; max-width: 1180px; width: 100%; justify-content: center; }
+  .layout { display: flex; flex-wrap: wrap; gap: 18px; max-width: 1240px; width: 100%; justify-content: center; }
 
-  /* Play Table */
-  .table-area {
+  /* Map Container */
+  .map-panel {
     flex: 1;
-    min-width: 640px;
-    background: radial-gradient(circle at center, #252b38 0%, #1a1e27 100%);
-    border: 3px solid #334155;
-    border-radius: 16px;
-    padding: 20px;
+    min-width: 680px;
+    background: radial-gradient(circle at center, #13315c 0%, #0b2545 100%);
+    border: 3px solid #1e6091;
+    border-radius: 14px;
+    padding: 12px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 18px;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
-  }
-
-  .player-zone {
-    background: rgba(15, 23, 42, 0.55);
-    border: 2px solid #334155;
-    border-radius: 12px;
-    padding: 14px;
-    transition: border-color 0.25s, box-shadow 0.25s;
-  }
-  .player-zone.active-turn {
-    border-color: #ff6b35;
-    box-shadow: 0 0 15px rgba(255, 107, 53, 0.25);
-  }
-  .zone-header {
-    display: flex;
-    justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
-    font-weight: bold;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.65);
   }
-  .badge {
-    background: #334155;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    color: #e2e8f0;
-  }
-
-  /* 2x3 Card Grid */
-  .card-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 125px);
-    grid-template-rows: repeat(2, 145px);
-    gap: 12px;
-    justify-content: center;
-  }
-
-  .card {
-    width: 125px;
-    height: 145px;
+  svg#seaMap {
+    width: 100%;
+    max-width: 760px;
+    height: 500px;
+    background: #0d2b45;
     border-radius: 10px;
-    border: 2px solid #475569;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 8px;
-    text-align: center;
-    cursor: pointer;
+    border: 1px solid #1e6091;
     user-select: none;
-    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
-    position: relative;
-  }
-  .card:hover { transform: translateY(-3px); }
-  .card.selectable {
-    border-color: #38bdf8;
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.65);
-    animation: pulse 1.2s infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.03); }
   }
 
-  .card.facedown {
-    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-    border-color: #ff6b35;
-    justify-content: center;
-    align-items: center;
-  }
-  .card.facedown .back-logo { font-size: 2rem; margin-bottom: 4px; }
-  .card.facedown .back-text { font-size: 0.72rem; color: #ff6b35; font-weight: bold; letter-spacing: 1px; }
+  .route-line { stroke: #475569; stroke-width: 7; stroke-linecap: round; cursor: pointer; transition: stroke 0.2s, stroke-width 0.2s; }
+  .route-line.unclaimed:hover { stroke: #38bdf8; stroke-width: 10; }
+  .route-line.p0 { stroke: #ff595e; stroke-width: 9; cursor: default; }
+  .route-line.p1 { stroke: #8ac926; stroke-width: 9; cursor: default; }
 
-  .card.faceup { background: #f8fafc; color: #0f172a; }
-  .card.action-card { background: #18181b; color: #f8fafc; border-color: #facc15; }
-  .card.negative-card { background: #ecfdf5; color: #065f46; border-color: #10b981; }
-  .card.burnt-card { background: #fef2f2; color: #991b1b; border-color: #ef4444; }
+  .cost-pill { fill: #0f172a; stroke: #64748b; stroke-width: 1.5; pointer-events: none; }
+  .cost-text { fill: #f8fafc; font-size: 11px; font-weight: bold; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 
-  .card-val { font-size: 1.35rem; font-weight: 900; display: flex; justify-content: space-between; align-items: center; }
-  .card-art { font-size: 2.2rem; line-height: 1; }
-  .card-title { font-size: 0.72rem; font-weight: 700; line-height: 1.15; }
-  .card-sub { font-size: 0.62rem; opacity: 0.85; }
+  .port-node { fill: #f8fafc; stroke: #ff6b35; stroke-width: 3; }
+  .port-label { fill: #e2e8f0; font-size: 11px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #0b192c; stroke-width: 3px; pointer-events: none; }
 
-  /* Center Piles & Drawn Card */
-  .center-deck-row {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 24px;
-    padding: 10px;
-    background: rgba(15, 23, 42, 0.45);
-    border-radius: 12px;
-    border: 1px dashed #475569;
-    flex-wrap: wrap;
-  }
-  .pile-box { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .pile-label { font-size: 0.75rem; color: #94a3b8; font-weight: bold; text-transform: uppercase; }
-
-  .action-bar {
+  /* Controls under Map */
+  .controls-bar {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
     justify-content: center;
-    margin-top: 6px;
+    align-items: center;
+    margin-top: 12px;
+    width: 100%;
   }
   button {
     background-color: #ff6b35;
     color: #fff;
     border: none;
-    padding: 9px 14px;
-    border-radius: 6px;
+    padding: 10px 16px;
+    border-radius: 7px;
     font-weight: bold;
-    font-size: 0.82rem;
+    font-size: 0.85rem;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.2s, transform 0.1s;
   }
   button:hover:not(:disabled) { background-color: #ff8559; }
+  button:active:not(:disabled) { transform: scale(0.97); }
   button:disabled { background-color: #334155; color: #64748b; cursor: not-allowed; }
-  .btn-blue { background-color: #2563eb; }
-  .btn-blue:hover:not(:disabled) { background-color: #3b82f6; }
+  .btn-blue { background-color: #0284c7; }
+  .btn-blue:hover:not(:disabled) { background-color: #0ea5e9; }
   .btn-green { background-color: #059669; }
   .btn-green:hover:not(:disabled) { background-color: #10b981; }
-  .btn-purple { background-color: #7c3aed; }
-  .btn-purple:hover:not(:disabled) { background-color: #8b5cf6; }
+
+  .die-box {
+    background: #0f172a;
+    border: 2px solid #38bdf8;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-weight: bold;
+    color: #38bdf8;
+    font-size: 0.95rem;
+  }
 
   /* Sidebar */
-  .sidebar { width: 330px; display: flex; flex-direction: column; gap: 14px; }
-  .panel {
-    background-color: #1e2430;
-    border: 1px solid #334155;
+  .sidebar { width: 360px; display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background-color: #132238;
+    border: 1px solid #1e6091;
     border-radius: 12px;
-    padding: 14px;
+    padding: 13px;
   }
-  .panel h3 { color: #ff6b35; font-size: 0.98rem; margin-bottom: 8px; }
-  .log-box {
-    height: 170px;
-    background: #0f131a;
+  .card h3 { color: #ff6b35; font-size: 0.98rem; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+
+  .player-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .p-box {
+    background: #0b192c;
+    border: 2px solid #334155;
+    border-radius: 8px;
+    padding: 9px;
+    font-size: 0.82rem;
+  }
+  .p-box.active { border-color: #ff6b35; box-shadow: 0 0 10px rgba(255,107,53,0.3); }
+  .p-title { font-weight: bold; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+
+  /* Route Cards */
+  .route-cards-list { display: flex; flex-direction: column; gap: 7px; max-height: 170px; overflow-y: auto; }
+  .route-ticket {
+    background: #0b192c;
     border: 1px solid #334155;
+    border-left: 5px solid #f59e0b;
+    border-radius: 6px;
+    padding: 7px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+  }
+  .route-ticket.completed {
+    border-left-color: #10b981;
+    background: rgba(16, 185, 129, 0.12);
+  }
+  .ticket-pts {
+    background: #1e293b;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: bold;
+    color: #facc15;
+  }
+  .route-ticket.completed .ticket-pts { color: #34d399; }
+
+  .log-box {
+    height: 135px;
+    background: #091322;
+    border: 1px solid #1e6091;
     border-radius: 8px;
     padding: 8px;
     overflow-y: auto;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
   }
-  .log-item { border-bottom: 1px solid #1e293b; padding-bottom: 4px; color: #cbd5e1; }
-  .rules-list { padding-left: 16px; font-size: 0.78rem; color: #cbd5e1; line-height: 1.45; }
-  .rules-list li { margin-bottom: 5px; }
-  .score-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-  .score-table th, .score-table td { padding: 6px; border-bottom: 1px solid #334155; text-align: left; }
+  .log-item { border-bottom: 1px solid #172a45; padding-bottom: 3px; color: #cbd5e1; }
+  .rules-list { padding-left: 16px; font-size: 0.76rem; color: #cbd5e1; line-height: 1.4; }
+  .rules-list li { margin-bottom: 4px; }
 </style>
 </head>
 <body>
 
-  <h1>🚤 ArschBenchys</h1>
-  <div class="subtitle">Keep your Benchy print defects LOW! Swap away spaghetti failures &amp; call "BENCHY!"</div>
+  <h1>🚢 Benchy Shipping Co.</h1>
+  <div class="subtitle">Print your Benchy fleet, claim sea lanes &amp; complete 5 Shipping Route Cards to win!</div>
 
   <div class="layout">
-    <div class="table-area">
-      <!-- AI / Opponent Zone -->
-      <div class="player-zone" id="zone-1">
-        <div class="zone-header">
-          <span>🤖 MakerBot AI (Opponent)</span>
-          <span class="badge" id="status-1">Waiting</span>
-        </div>
-        <div class="card-grid" id="grid-1"></div>
+    <!-- Map & Controls -->
+    <div class="map-panel">
+      <svg id="seaMap" viewBox="0 0 760 500"></svg>
+
+      <div class="controls-bar">
+        <div class="die-box" id="dieDisplay">🎲 Benchy Die (0-4): -</div>
+        <button id="btnRoll" onclick="playerRoll()">🎲 Roll to Print Benchys</button>
+        <button id="btnDrawCard" class="btn-blue" onclick="playerDrawTicket()">📜 Draw Route Card</button>
+        <button id="btnNewGame" class="btn-green" onclick="initGame()" style="display:none;">🔄 Play Again</button>
       </div>
-
-      <!-- Center Draw / Discard / Active Card -->
-      <div class="center-deck-row">
-        <div class="pile-box">
-          <div class="pile-label">Print Queue (<span id="deckCount">0</span>)</div>
-          <div class="card facedown" id="drawPileCard" onclick="playerDrawDeck()">
-            <div class="back-logo">🚤</div>
-            <div class="back-text">DRAW SPOOL</div>
-          </div>
-        </div>
-
-        <div class="pile-box">
-          <div class="pile-label">Scrap Bin (Discard)</div>
-          <div id="discardSlot" onclick="playerDrawDiscard()"></div>
-        </div>
-
-        <div class="pile-box">
-          <div class="pile-label">Active Extrusion</div>
-          <div id="drawnSlot">
-            <div class="card" style="border-style:dashed; justify-content:center; color:#64748b; font-size:0.75rem;">
-              Draw a card to start turn
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="action-bar">
-        <button id="btnRejectFlip" class="btn-blue" onclick="startRejectFlip()" disabled>🗑️ Scrap Drawn &amp; Flip Own Card</button>
-        <button id="btnUseAction" class="btn-purple" onclick="activateDrawnAction()" disabled>⚡ Use Action Card</button>
-        <button id="btnCallBenchy" class="btn-green" onclick="callArschBenchy()" disabled>📣 Call "BENCHY!" (End Round)</button>
-        <button id="btnNextRound" onclick="startNextRound()" style="display:none;">➡️ Next Print Round</button>
-      </div>
-
-      <!-- Human Player Zone -->
-      <div class="player-zone active-turn" id="zone-0">
-        <div class="zone-header">
-          <span>🧑‍🔧 You (Human Maker)</span>
-          <span class="badge" id="status-0">Peek at 2 of your cards!</span>
-        </div>
-        <div class="card-grid" id="grid-0"></div>
+      <div style="font-size:0.78rem; color:#94a3b8; margin-top:7px;">
+        💡 <strong>Tip:</strong> On your turn, either <strong>Roll the Benchy Die</strong> (adds 0–4 Benchys to your bench), <strong>Click an unclaimed sea route</strong> to deploy Benchys, or <strong>Draw a Route Card</strong>.
       </div>
     </div>
 
     <!-- Sidebar -->
     <div class="sidebar">
-      <div class="panel">
-        <h3>🏆 Print Defect Scoreboard (Lowest Wins!)</h3>
-        <table class="score-table">
-          <thead>
-            <tr><th>Maker</th><th>Round</th><th>Total (3 Rounds)</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>🧑‍🔧 You</td><td id="rScore-0">-</td><td id="tScore-0">0</td></tr>
-            <tr><td>🤖 MakerBot AI</td><td id="rScore-1">-</td><td id="tScore-1">0</td></tr>
-          </tbody>
-        </table>
-        <div style="font-size:0.75rem; color:#94a3b8; margin-top:6px;">Round <span id="roundNum">1</span> of 3</div>
+      <div class="card">
+        <h3>⚓ Fleet Command</h3>
+        <div class="player-stats">
+          <div class="p-box active" id="p0Box">
+            <div class="p-title"><span class="dot" style="background:#ff595e;"></span> You (Red Fleet)</div>
+            <div>🚤 Bench Supply: <strong id="p0Bench" style="color:#38bdf8;">4</strong></div>
+            <div>📦 Fleet Reserve: <strong id="p0Reserve">26</strong></div>
+            <div>📜 Routes Done: <strong id="p0Done" style="color:#34d399;">0 / 5</strong></div>
+            <div>🏆 Score: <strong id="p0Score" style="color:#facc15;">0</strong></div>
+          </div>
+          <div class="p-box" id="p1Box">
+            <div class="p-title"><span class="dot" style="background:#8ac926;"></span> AI Captain (Green)</div>
+            <div>🚤 Bench Supply: <strong id="p1Bench" style="color:#38bdf8;">4</strong></div>
+            <div>📦 Fleet Reserve: <strong id="p1Reserve">26</strong></div>
+            <div>📜 Routes Done: <strong id="p1Done" style="color:#34d399;">0 / 5</strong></div>
+            <div>🏆 Score: <strong id="p1Score" style="color:#facc15;">0</strong></div>
+          </div>
+        </div>
       </div>
 
-      <div class="panel">
-        <h3>📟 Slicer Console</h3>
+      <div class="card">
+        <h3>📜 Your Secret Route Cards <span style="font-size:0.75rem; color:#94a3b8;">(Goal: 5)</span></h3>
+        <div class="route-cards-list" id="ticketList"></div>
+      </div>
+
+      <div class="card">
+        <h3>📡 Harbor Radio Log</h3>
         <div class="log-box" id="logBox"></div>
       </div>
 
-      <div class="panel">
-        <h3>📜 ArschBenchys Rules</h3>
+      <div class="card">
+        <h3>📖 Benchy Shipping Co. Rules</h3>
         <ul class="rules-list">
-          <li><strong>Goal:</strong> End each round with the <strong>lowest defect score</strong> across your 6 Benchy cards.</li>
-          <li><strong>Setup Peek:</strong> Click any <strong>2 of your face-down cards</strong> at the start of a round to peek at them once!</li>
-          <li><strong>Your Turn:</strong> Draw from the <strong>Print Queue</strong> (face-down) or take the top card from the <strong>Scrap Bin</strong>.</li>
-          <li><strong>Swap or Scrap:</strong> Click one of your 6 cards to swap it with your drawn card, OR click <strong>Scrap Drawn &amp; Flip</strong> to discard it and reveal one of your face-down cards.</li>
-          <li><strong>Action Cards (10 pts if kept!):</strong>
-            <br>• 🔍 <em>Bed Level Probe:</em> Peek at any face-down card on the table.
-            <br>• 🔄 <em>Filament Swap:</em> Blindly swap one of your cards with an opponent's card.
-            <br>• ⏩ <em>Dual Extruder:</em> Take 2 extra turns in a row!
+          <li><strong>Setup:</strong> Each player starts with <strong>30 Benchy boats</strong> (4 ready on your Bench, 26 in Reserve) and <strong>3 Route Cards</strong>.</li>
+          <li><strong>3 Turn Choices (Pick 1):</strong>
+            <br>1. <strong>Roll the Benchy Die (0, 1, 2, 3, 4):</strong> Move that many Benchys from Reserve onto your Bench (max 12 on Bench; rolling 0 is a bed adhesion fail!).
+            <br>2. <strong>Claim a Sea Route:</strong> Click any unclaimed line on the map if you have enough Benchys on your Bench to cover its cost.
+            <br>3. <strong>Draw a Route Card:</strong> Add 1 new shipping contract (max 5 active cards).
           </li>
-          <li><strong>Calling "BENCHY!":</strong> When you think you have the lowest score, call <strong>BENCHY!</strong> If you don't strictly have the lowest score, your round points are <strong>doubled</strong>!</li>
+          <li><strong>Scoring &amp; End Game:</strong> Completed Route Cards award their point value (incomplete cards subtract points at the end!). Claimed sea lanes also earn 1–7 pts. First to complete <strong>5 Route Cards</strong> triggers the final turn!</li>
         </ul>
       </div>
     </div>
   </div>
 
 <script>
-const BENCHY_TYPES = [
-  { val: -4, title: "Golden 0.1mm Benchy", art: "🏆", sub: "Museum Perfection", count: 2, cls: "negative-card" },
-  { val: -2, title: "Dialed-In Hull", art: "✨", sub: "Zero Layer Lines", count: 2, cls: "negative-card" },
-  { val: 0,  title: "Clean First Layer", art: "🚤", sub: "Smooth Bottom Text", count: 4, cls: "faceup" },
-  { val: 1,  title: "Tiny Seam Zit", art: "🚤", sub: "1 Micro Blob", count: 4, cls: "faceup" },
-  { val: 2,  title: "Light Stringing", art: "🕸️", sub: "Quick Heat-Gun Fix", count: 4, cls: "faceup" },
-  { val: 3,  title: "Minor Ghosting", art: "👻", sub: "Slight Ringing", count: 4, cls: "faceup" },
-  { val: 4,  title: "Droopy Arch", art: "🌉", sub: "Cabin Door Sag", count: 4, cls: "faceup" },
-  { val: 5,  title: "Hull Line Benchy", art: "📏", sub: "Classic Deck Bulge", count: 4, cls: "faceup" },
-  { val: 6,  title: "Curled Bow", art: "🍌", sub: "Cooling Fan Struggle", count: 4, cls: "faceup" },
-  { val: 7,  title: "Elephant's Foot", art: "🐘", sub: "Squished Base", count: 4, cls: "faceup" },
-  { val: 8,  title: "Layer Shift", art: "🪜", sub: "Belt Slipped!", count: 6, cls: "burnt-card" },
-  { val: 9,  title: "Warped Off Bed", art: "🥀", sub: "Forgot Glue Stick", count: 6, cls: "burnt-card" },
-  { val: 10, title: "Nozzle Blob", art: "🌋", sub: "Encased Hotend", count: 6, cls: "burnt-card" },
-  { val: 11, title: "SPAGHETTI MONSTER", art: "🍝", sub: "Total Print Failure!", count: 4, cls: "burnt-card" },
-  { val: 10, action: "SPY", title: "Bed Level Probe", art: "🔍", sub: "Peek any 1 card", count: 4, cls: "action-card" },
-  { val: 10, action: "SWAP", title: "Filament Swap", art: "🔄", sub: "Swap 1 own & 1 rival", count: 4, cls: "action-card" },
-  { val: 10, action: "EXTRA", title: "Dual Extruder", art: "⏩", sub: "Take 2 extra turns", count: 3, cls: "action-card" }
+const PORTS = [
+  { id: 0,  name: "Nozzle Bay",      x: 80,  y: 75 },
+  { id: 1,  name: "Spool Harbor",    x: 240, y: 60 },
+  { id: 2,  name: "Extruder Cove",   x: 420, y: 65 },
+  { id: 3,  name: "Hotend Haven",    x: 610, y: 75 },
+  { id: 4,  name: "Bed Level Pier",  x: 70,  y: 195 },
+  { id: 5,  name: "Slicer Sound",    x: 220, y: 175 },
+  { id: 6,  name: "Infill Inlet",    x: 380, y: 185 },
+  { id: 7,  name: "Layer Line Key",  x: 540, y: 170 },
+  { id: 8,  name: "Overhang Point",  x: 685, y: 190 },
+  { id: 9,  name: "Brim Reach",      x: 110, y: 310 },
+  { id: 10, name: "G-Code Gulf",     x: 275, y: 295 },
+  { id: 11, name: "Bridging Strait", x: 455, y: 300 },
+  { id: 12, name: "Smokestack Isle", x: 640, y: 310 },
+  { id: 13, name: "Raft Shoals",     x: 85,  y: 430 },
+  { id: 14, name: "Filament Fjord",  x: 250, y: 435 },
+  { id: 15, name: "Benchy Marina",   x: 430, y: 430 },
+  { id: 16, name: "Calibration Cape",x: 650, y: 435 }
 ];
 
-let deck = [];
-let discardPile = [];
-let hands = [[], []]; // Each item: { card, faceUp: bool, knownByHuman: bool, knownByAI: bool }
-let totalScores = [0, 0];
-let roundNum = 1;
-let turn = 0; // 0 = human, 1 = AI
-let phase = "PEEK"; // PEEK, DRAW, DECIDE, FLIP_OWN, ACTION_SPY, ACTION_SWAP_OWN, ACTION_SWAP_OPP, ROUND_OVER
-let peeksRemaining = 2;
-let drawnCard = null;
-let drawnFromDiscard = false;
-let extraTurns = 0;
-let swapOwnIndex = null;
+const ROUTES = [
+  { id: 0,  a: 0,  b: 1,  cost: 2 },
+  { id: 1,  a: 1,  b: 2,  cost: 3 },
+  { id: 2,  a: 2,  b: 3,  cost: 3 },
+  { id: 3,  a: 0,  b: 4,  cost: 2 },
+  { id: 4,  a: 1,  b: 5,  cost: 2 },
+  { id: 5,  a: 2,  b: 6,  cost: 2 },
+  { id: 6,  a: 3,  b: 7,  cost: 2 },
+  { id: 7,  a: 3,  b: 8,  cost: 2 },
+  { id: 8,  a: 4,  b: 5,  cost: 2 },
+  { id: 9,  a: 5,  b: 6,  cost: 3 },
+  { id: 10, a: 6,  b: 7,  cost: 3 },
+  { id: 11, a: 7,  b: 8,  cost: 2 },
+  { id: 12, a: 4,  b: 9,  cost: 2 },
+  { id: 13, a: 5,  b: 10, cost: 2 },
+  { id: 14, a: 6,  b: 11, cost: 2 },
+  { id: 15, a: 7,  b: 12, cost: 3 },
+  { id: 16, a: 8,  b: 12, cost: 2 },
+  { id: 17, a: 9,  b: 10, cost: 3 },
+  { id: 18, a: 10, b: 11, cost: 3 },
+  { id: 19, a: 11, b: 12, cost: 3 },
+  { id: 20, a: 9,  b: 13, cost: 2 },
+  { id: 21, a: 10, b: 14, cost: 2 },
+  { id: 22, a: 11, b: 15, cost: 2 },
+  { id: 23, a: 12, b: 16, cost: 2 },
+  { id: 24, a: 13, b: 14, cost: 3 },
+  { id: 25, a: 14, b: 15, cost: 3 },
+  { id: 26, a: 15, b: 16, cost: 4 }
+];
+
+const TICKET_POOL = [
+  { a: 0,  b: 12, pts: 12 },
+  { a: 4,  b: 8,  pts: 11 },
+  { a: 13, b: 3,  pts: 14 },
+  { a: 0,  b: 15, pts: 11 },
+  { a: 1,  b: 16, pts: 12 },
+  { a: 9,  b: 7,  pts: 9  },
+  { a: 2,  b: 14, pts: 9  },
+  { a: 4,  b: 16, pts: 12 },
+  { a: 0,  b: 10, pts: 7  },
+  { a: 5,  b: 16, pts: 10 },
+  { a: 13, b: 6,  pts: 8  },
+  { a: 1,  b: 12, pts: 9  },
+  { a: 9,  b: 3,  pts: 11 },
+  { a: 4,  b: 15, pts: 8  },
+  { a: 6,  b: 16, pts: 8  },
+  { a: 0,  b: 7,  pts: 8  }
+];
+
+const ROUTE_LENGTH_POINTS = { 1: 1, 2: 2, 3: 4, 4: 7 };
+const TARGET_COMPLETED = 5;
+
+let routeOwners = {}; // routeId -> 0 | 1
+let ticketDeck = [];
+let players = [];
+let turn = 0;
+let gameOver = false;
 let finalTurnTriggeredBy = null;
 
 function log(msg) {
@@ -318,471 +306,353 @@ function log(msg) {
   box.prepend(div);
 }
 
-function buildDeck() {
-  deck = [];
-  BENCHY_TYPES.forEach(t => {
-    for (let i = 0; i < t.count; i++) {
-      deck.push({ ...t });
-    }
-  });
-  for (let i = deck.length - 1; i > 0; i--) {
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
+    [copy[i], copy[j]] = [copy[j], copy[i]];
   }
+  return copy;
 }
 
-function startRound() {
-  buildDeck();
-  discardPile = [];
-  hands = [[], []];
-  drawnCard = null;
-  drawnFromDiscard = false;
-  extraTurns = 0;
-  swapOwnIndex = null;
+function initGame() {
+  routeOwners = {};
+  ticketDeck = shuffle(TICKET_POOL);
+  turn = 0;
+  gameOver = false;
   finalTurnTriggeredBy = null;
 
+  players = [
+    { id: 0, name: "You", bench: 4, reserve: 26, tickets: [] },
+    { id: 1, name: "AI Captain", bench: 4, reserve: 26, tickets: [] }
+  ];
+
   for (let p = 0; p < 2; p++) {
-    for (let c = 0; c < 6; c++) {
-      hands[p].push({ card: deck.pop(), faceUp: false, knownByHuman: false, knownByAI: false });
+    for (let i = 0; i < 3; i++) {
+      players[p].tickets.push({ ...ticketDeck.pop(), completed: false });
     }
   }
-  discardPile.push(deck.pop());
 
-  // AI peeks at 2 random cards
-  hands[1][0].knownByAI = true;
-  hands[1][1].knownByAI = true;
-
-  turn = 0;
-  phase = "PEEK";
-  peeksRemaining = 2;
-  document.getElementById("btnNextRound").style.display = "none";
-  document.getElementById("rScore-0").textContent = "-";
-  document.getElementById("rScore-1").textContent = "-";
-  document.getElementById("roundNum").textContent = roundNum;
-
-  log(`--- Round ${roundNum} Started! Peek at 2 of your face-down Benchy cards. ---`);
-  render();
+  document.getElementById("logBox").innerHTML = "";
+  document.getElementById("dieDisplay").textContent = "🎲 Benchy Die (0-4): -";
+  document.getElementById("btnNewGame").style.display = "none";
+  log("⚓ Welcome to Benchy Shipping Co.! Complete 5 Route Cards to trigger the final turn.");
+  renderAll();
 }
 
-function renderCardHTML(cardObj, isFaceUp, tempPeek = false) {
-  if (!isFaceUp && !tempPeek) {
-    return `
-      <div class="back-logo">🚤</div>
-      <div class="back-text">BENCHY</div>
-    `;
-  }
-  const badge = cardObj.action ? "⚡" : `${cardObj.val}pt`;
-  return `
-    <div class="card-val"><span>${badge}</span><span style="font-size:0.75rem;">${cardObj.action || "DEFECT"}</span></div>
-    <div class="card-art">${cardObj.art}</div>
-    <div>
-      <div class="card-title">${cardObj.title}</div>
-      <div class="card-sub">${cardObj.sub}</div>
-    </div>
-  `;
-}
-
-function render(peekTarget = null) {
-  document.getElementById("deckCount").textContent = deck.length;
-  document.getElementById("zone-0").classList.toggle("active-turn", turn === 0 && phase !== "ROUND_OVER");
-  document.getElementById("zone-1").classList.toggle("active-turn", turn === 1 && phase !== "ROUND_OVER");
-
-  // Status badges
-  const s0 = document.getElementById("status-0");
-  const s1 = document.getElementById("status-1");
-  if (phase === "PEEK") {
-    s0.textContent = `Click ${peeksRemaining} more card(s) to peek`;
-    s1.textContent = "Memorized 2 cards";
-  } else if (phase === "ROUND_OVER") {
-    s0.textContent = "Round Complete";
-    s1.textContent = "Round Complete";
-  } else if (turn === 0) {
-    const map = {
-      DRAW: "Draw from Print Queue or Scrap Bin",
-      DECIDE: "Click one of your cards to Swap, or Scrap/Use Action",
-      FLIP_OWN: "Click one of your face-down cards to flip it face-up",
-      ACTION_SPY: "Click ANY face-down card on the table to peek!",
-      ACTION_SWAP_OWN: "Click one of YOUR cards to give away",
-      ACTION_SWAP_OPP: "Click one of AI's cards to steal"
-    };
-    s0.textContent = map[phase] || "Your Turn";
-    s1.textContent = "Waiting";
-  } else {
-    s0.textContent = "Waiting";
-    s1.textContent = "MakerBot AI is thinking...";
-  }
-
-  // Render Grids
-  for (let p = 0; p < 2; p++) {
-    const grid = document.getElementById(`grid-${p}`);
-    grid.innerHTML = "";
-    hands[p].forEach((slot, idx) => {
-      const div = document.createElement("div");
-      const isTempPeek = peekTarget && peekTarget.p === p && peekTarget.idx === idx;
-      const showFace = slot.faceUp || isTempPeek || phase === "ROUND_OVER";
-
-      div.className = `card ${showFace ? slot.card.cls : "facedown"}`;
-
-      // Highlight selectable targets for human
-      if (turn === 0) {
-        if (phase === "PEEK" && p === 0 && !slot.knownByHuman) div.classList.add("selectable");
-        if (phase === "DECIDE" && p === 0) div.classList.add("selectable");
-        if (phase === "FLIP_OWN" && p === 0 && !slot.faceUp) div.classList.add("selectable");
-        if (phase === "ACTION_SPY" && !slot.faceUp) div.classList.add("selectable");
-        if (phase === "ACTION_SWAP_OWN" && p === 0) div.classList.add("selectable");
-        if (phase === "ACTION_SWAP_OPP" && p === 1) div.classList.add("selectable");
+function isConnected(playerId, startPort, endPort) {
+  const visited = new Set([startPort]);
+  const queue = [startPort];
+  while (queue.length > 0) {
+    const curr = queue.shift();
+    if (curr === endPort) return true;
+    ROUTES.forEach(r => {
+      if (routeOwners[r.id] === playerId) {
+        if (r.a === curr && !visited.has(r.b)) {
+          visited.add(r.b);
+          queue.push(r.b);
+        } else if (r.b === curr && !visited.has(r.a)) {
+          visited.add(r.a);
+          queue.push(r.a);
+        }
       }
-
-      div.innerHTML = renderCardHTML(slot.card, showFace, isTempPeek);
-      div.onclick = () => onGridCardClick(p, idx);
-      grid.appendChild(div);
     });
   }
+  return false;
+}
 
-  // Render Discard Pile
-  const discardSlot = document.getElementById("discardSlot");
-  discardSlot.innerHTML = "";
-  if (discardPile.length > 0) {
-    const topD = discardPile[discardPile.length - 1];
-    const dCard = document.createElement("div");
-    dCard.className = `card ${topD.cls} ${turn === 0 && phase === "DRAW" ? "selectable" : ""}`;
-    dCard.innerHTML = renderCardHTML(topD, true);
-    discardSlot.appendChild(dCard);
+function updatePlayerProgress(pIdx) {
+  const p = players[pIdx];
+  p.tickets.forEach(t => {
+    if (!t.completed && isConnected(pIdx, t.a, t.b)) {
+      t.completed = true;
+      log(`🎉 ${p.name} completed route ${PORTS[t.a].name} ↔ ${PORTS[t.b].name} (+${t.pts} pts)!`);
+    }
+  });
+}
+
+function calculateScore(pIdx, includePenalty = false) {
+  let score = 0;
+  ROUTES.forEach(r => {
+    if (routeOwners[r.id] === pIdx) {
+      score += ROUTE_LENGTH_POINTS[r.cost] || r.cost;
+    }
+  });
+  players[pIdx].tickets.forEach(t => {
+    if (t.completed) score += t.pts;
+    else if (includePenalty) score -= t.pts;
+  });
+  return score;
+}
+
+function renderMap() {
+  const svg = document.getElementById("seaMap");
+  svg.innerHTML = "";
+
+  // Decorative sea grid lines
+  for (let x = 80; x < 760; x += 120) {
+    const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    l.setAttribute("x1", x); l.setAttribute("y1", 0);
+    l.setAttribute("x2", x); l.setAttribute("y2", 500);
+    l.setAttribute("stroke", "#133b5c"); l.setAttribute("stroke-width", "1");
+    svg.appendChild(l);
+  }
+  for (let y = 80; y < 500; y += 110) {
+    const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    l.setAttribute("x1", 0); l.setAttribute("y1", y);
+    l.setAttribute("x2", 760); l.setAttribute("y2", y);
+    l.setAttribute("stroke", "#133b5c"); l.setAttribute("stroke-width", "1");
+    svg.appendChild(l);
   }
 
-  // Render Draw Pile selectable state
-  const drawCard = document.getElementById("drawPileCard");
-  drawCard.classList.toggle("selectable", turn === 0 && phase === "DRAW");
+  // Draw Routes
+  ROUTES.forEach(r => {
+    const pa = PORTS[r.a];
+    const pb = PORTS[r.b];
+    const owner = routeOwners[r.id];
 
-  // Render Drawn Card Slot
-  const drawnSlot = document.getElementById("drawnSlot");
-  drawnSlot.innerHTML = "";
-  if (drawnCard) {
-    const cDiv = document.createElement("div");
-    cDiv.className = `card ${drawnCard.cls}`;
-    cDiv.innerHTML = renderCardHTML(drawnCard, true);
-    drawnSlot.appendChild(cDiv);
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("x1", pa.x);
+    line.setAttribute("y1", pa.y);
+    line.setAttribute("x2", pb.x);
+    line.setAttribute("y2", pb.y);
+    line.setAttribute("stroke-dasharray", owner === undefined ? "8,5" : "none");
+    line.classList.add("route-line");
+    if (owner === 0) line.classList.add("p0");
+    else if (owner === 1) line.classList.add("p1");
+    else {
+      line.classList.add("unclaimed");
+      line.onclick = () => playerClaimRoute(r.id);
+    }
+    svg.appendChild(line);
+
+    // Midpoint cost badge
+    const mx = (pa.x + pb.x) / 2;
+    const my = (pa.y + pb.y) / 2;
+    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("cx", mx);
+    circle.setAttribute("cy", my);
+    circle.setAttribute("r", 11);
+    circle.classList.add("cost-pill");
+    if (owner === 0) circle.setAttribute("stroke", "#ff595e");
+    if (owner === 1) circle.setAttribute("stroke", "#8ac926");
+    svg.appendChild(circle);
+
+    const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    txt.setAttribute("x", mx);
+    txt.setAttribute("y", my);
+    txt.classList.add("cost-text");
+    txt.textContent = owner !== undefined ? "🚤" : r.cost;
+    svg.appendChild(txt);
+  });
+
+  // Draw Ports
+  PORTS.forEach(p => {
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("cx", p.x);
+    c.setAttribute("cy", p.y);
+    c.setAttribute("r", 7);
+    c.classList.add("port-node");
+    svg.appendChild(c);
+
+    const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    lbl.setAttribute("x", p.x);
+    lbl.setAttribute("y", p.y - 12);
+    lbl.classList.add("port-label");
+    lbl.textContent = p.name;
+    svg.appendChild(lbl);
+  });
+}
+
+function renderAll() {
+  renderMap();
+
+  for (let i = 0; i < 2; i++) {
+    const p = players[i];
+    const doneCount = p.tickets.filter(t => t.completed).length;
+    document.getElementById(`p${i}Bench`).textContent = p.bench;
+    document.getElementById(`p${i}Reserve`).textContent = p.reserve;
+    document.getElementById(`p${i}Done`).textContent = `${doneCount} / ${TARGET_COMPLETED}`;
+    document.getElementById(`p${i}Score`).textContent = calculateScore(i, gameOver);
+    document.getElementById(`p${i}Box`).classList.toggle("active", !gameOver && turn === i);
+  }
+
+  // Render Human Tickets
+  const tList = document.getElementById("ticketList");
+  tList.innerHTML = "";
+  players[0].tickets.forEach(t => {
+    const div = document.createElement("div");
+    div.className = `route-ticket ${t.completed ? "completed" : ""}`;
+    div.innerHTML = `
+      <div>
+        <strong>${PORTS[t.a].name}</strong> ➔ <strong>${PORTS[t.b].name}</strong>
+        <div style="font-size:0.7rem; color:#94a3b8;">${t.completed ? "✅ Route Connected!" : "In Progress"}</div>
+      </div>
+      <div class="ticket-pts">${t.completed ? "+" : ""}${t.pts} pts</div>
+    `;
+    tList.appendChild(div);
+  });
+
+  const canAct = !gameOver && turn === 0;
+  document.getElementById("btnRoll").disabled = !canAct || players[0].reserve === 0 || players[0].bench >= 12;
+  document.getElementById("btnDrawCard").disabled = !canAct || ticketDeck.length === 0 || players[0].tickets.length >= 6;
+}
+
+function rollBenchyDie() {
+  // Custom die faces from Benchy Shipping Co: 0, 1, 2, 3, 4
+  const faces = [0, 1, 2, 3, 4];
+  return faces[Math.floor(Math.random() * faces.length)];
+}
+
+function playerRoll() {
+  if (gameOver || turn !== 0) return;
+  const p = players[0];
+  if (p.reserve <= 0) {
+    log("⚠️ Your Fleet Reserve is empty! Claim a route with your Benchys.");
+    return;
+  }
+
+  const rolled = rollBenchyDie();
+  document.getElementById("dieDisplay").textContent = `🎲 Benchy Die: ${rolled}`;
+
+  if (rolled === 0) {
+    log("💥 You rolled 0! Poor bed adhesion—no Benchys printed this turn.");
   } else {
-    drawnSlot.innerHTML = `<div class="card" style="border-style:dashed; justify-content:center; color:#64748b; font-size:0.75rem;">Empty</div>`;
+    const spaceOnBench = 12 - p.bench;
+    const added = Math.min(rolled, p.reserve, spaceOnBench);
+    p.bench += added;
+    p.reserve -= added;
+    log(`🚤 You rolled ${rolled} and printed +${added} Benchy(s) onto your Bench!`);
   }
-
-  // Buttons
-  document.getElementById("btnRejectFlip").disabled = !(turn === 0 && phase === "DECIDE" && !drawnFromDiscard);
-  document.getElementById("btnUseAction").disabled = !(turn === 0 && phase === "DECIDE" && !drawnFromDiscard && drawnCard && drawnCard.action);
-  document.getElementById("btnCallBenchy").disabled = !(turn === 0 && phase === "DRAW" && finalTurnTriggeredBy === null);
+  endTurn();
 }
 
-function onGridCardClick(p, idx) {
-  if (turn !== 0) return;
+function playerClaimRoute(routeId) {
+  if (gameOver || turn !== 0) return;
+  if (routeOwners[routeId] !== undefined) return;
 
-  if (phase === "PEEK" && p === 0) {
-    const slot = hands[0][idx];
-    if (slot.knownByHuman) return;
-    slot.knownByHuman = true;
-    peeksRemaining--;
-    log(`👀 You peeked at slot #${idx + 1}: ${slot.card.title} (${slot.card.val} pts).`);
-    render({ p: 0, idx });
-    setTimeout(() => {
-      if (peeksRemaining === 0) {
-        phase = "DRAW";
-        log("Your turn! Draw from the Print Queue or take the top Scrap Bin card.");
-      }
-      render();
-    }, 1100);
+  const r = ROUTES[routeId];
+  const p = players[0];
+  if (p.bench < r.cost) {
+    log(`⚠️ Need ${r.cost} Benchys on your Bench to claim ${PORTS[r.a].name} ↔ ${PORTS[r.b].name} (you have ${p.bench}).`);
     return;
   }
 
-  if (phase === "DECIDE" && p === 0) {
-    const oldSlot = hands[0][idx];
-    discardPile.push(oldSlot.card);
-    hands[0][idx] = { card: drawnCard, faceUp: false, knownByHuman: true, knownByAI: drawnFromDiscard };
-    log(`🔄 You swapped into slot #${idx + 1} and scrapped ${oldSlot.card.title} (${oldSlot.card.val} pts).`);
-    drawnCard = null;
-    endPlayerTurn();
-    return;
-  }
-
-  if (phase === "FLIP_OWN" && p === 0) {
-    const slot = hands[0][idx];
-    if (slot.faceUp) return;
-    slot.faceUp = true;
-    slot.knownByHuman = true;
-    slot.knownByAI = true;
-    log(` flipped slot #${idx + 1} face-up: ${slot.card.title} (${slot.card.val} pts).`);
-    endPlayerTurn();
-    return;
-  }
-
-  if (phase === "ACTION_SPY") {
-    const slot = hands[p][idx];
-    if (slot.faceUp) return;
-    if (p === 0) slot.knownByHuman = true;
-    log(`🔍 Bed Level Probe revealed ${p === 0 ? "your" : "AI's"} slot #${idx + 1}: ${slot.card.title} (${slot.card.val} pts)!`);
-    render({ p, idx });
-    setTimeout(() => {
-      endPlayerTurn();
-    }, 1300);
-    return;
-  }
-
-  if (phase === "ACTION_SWAP_OWN" && p === 0) {
-    swapOwnIndex = idx;
-    phase = "ACTION_SWAP_OPP";
-    log(`Selected your slot #${idx + 1}. Now click one of MakerBot AI's cards to swap!`);
-    render();
-    return;
-  }
-
-  if (phase === "ACTION_SWAP_OPP" && p === 1) {
-    const myCard = hands[0][swapOwnIndex];
-    const aiCard = hands[1][idx];
-    hands[0][swapOwnIndex] = { ...aiCard, knownByHuman: aiCard.faceUp, knownByAI: myCard.knownByAI };
-    hands[1][idx] = { ...myCard, knownByAI: myCard.faceUp, knownByHuman: myCard.knownByHuman };
-    log(`🔄 Filament Swap complete! Exchanged your slot #${swapOwnIndex + 1} with AI's slot #${idx + 1}.`);
-    swapOwnIndex = null;
-    endPlayerTurn();
-  }
+  p.bench -= r.cost;
+  routeOwners[routeId] = 0;
+  log(`🚩 You deployed ${r.cost} Benchys to claim ${PORTS[r.a].name} ↔ ${PORTS[r.b].name}!`);
+  updatePlayerProgress(0);
+  endTurn();
 }
 
-function playerDrawDeck() {
-  if (turn !== 0 || phase !== "DRAW") return;
-  if (deck.length === 0) reshuffleDiscard();
-  drawnCard = deck.pop();
-  drawnFromDiscard = false;
-  phase = "DECIDE";
-  log(`📦 You drew ${drawnCard.title} (${drawnCard.action ? "Action" : drawnCard.val + " pts"}).`);
-  render();
+function playerDrawTicket() {
+  if (gameOver || turn !== 0 || ticketDeck.length === 0) return;
+  const t = { ...ticketDeck.pop(), completed: false };
+  players[0].tickets.push(t);
+  updatePlayerProgress(0);
+  log(`📜 You drew a new Route Card: ${PORTS[t.a].name} ↔ ${PORTS[t.b].name} (${t.pts} pts).`);
+  endTurn();
 }
 
-function playerDrawDiscard() {
-  if (turn !== 0 || phase !== "DRAW" || discardPile.length === 0) return;
-  drawnCard = discardPile.pop();
-  drawnFromDiscard = true;
-  phase = "DECIDE";
-  log(`♻️ You took ${drawnCard.title} (${drawnCard.val} pts) from the Scrap Bin. Pick one of your cards to replace.`);
-  render();
-}
-
-function startRejectFlip() {
-  if (turn !== 0 || phase !== "DECIDE" || drawnFromDiscard) return;
-  discardPile.push(drawnCard);
-  log(`🗑️ You scrapped ${drawnCard.title}. Click one of your face-down cards to flip it face-up.`);
-  drawnCard = null;
-  const hasFaceDown = hands[0].some(c => !c.faceUp);
-  if (!hasFaceDown) {
-    endPlayerTurn();
-  } else {
-    phase = "FLIP_OWN";
-    render();
-  }
-}
-
-function activateDrawnAction() {
-  if (turn !== 0 || phase !== "DECIDE" || !drawnCard || !drawnCard.action) return;
-  const act = drawnCard.action;
-  discardPile.push(drawnCard);
-  drawnCard = null;
-
-  if (act === "SPY") {
-    phase = "ACTION_SPY";
-    log("🔍 Bed Level Probe active! Click any face-down card on the table to inspect it.");
-    render();
-  } else if (act === "SWAP") {
-    phase = "ACTION_SWAP_OWN";
-    log("🔄 Filament Swap active! Click one of your cards first.");
-    render();
-  } else if (act === "EXTRA") {
-    extraTurns += 2;
-    log("⏩ Dual Extruder activated! You gained 2 extra turns!");
-    endPlayerTurn();
-  }
-}
-
-function callArschBenchy() {
-  if (turn !== 0 || phase !== "DRAW" || finalTurnTriggeredBy !== null) return;
-  finalTurnTriggeredBy = 0;
-  log('📣 YOU CALLED "BENCHY!" MakerBot AI gets one final turn!');
-  turn = 1;
-  phase = "AI_TURN";
-  render();
-  setTimeout(runAITurn, 900);
-}
-
-function endPlayerTurn() {
-  if (hands[0].every(c => c.faceUp)) {
-    log("All of your cards are face-up! Round ending...");
-    finishRound(null);
+function endTurn() {
+  const doneCount = players[turn].tickets.filter(t => t.completed).length;
+  if (finalTurnTriggeredBy === null && doneCount >= TARGET_COMPLETED) {
+    finalTurnTriggeredBy = turn;
+    log(`🚨 ${players[turn].name} completed ${TARGET_COMPLETED} Route Cards! One final turn remains!`);
+  } else if (finalTurnTriggeredBy !== null && finalTurnTriggeredBy !== turn) {
+    finishGame();
     return;
   }
-  if (finalTurnTriggeredBy === 1) {
-    finishRound(1);
+
+  // Check if all routes claimed
+  if (Object.keys(routeOwners).length === ROUTES.length) {
+    finishGame();
     return;
   }
-  if (extraTurns > 0) {
-    extraTurns--;
-    phase = "DRAW";
-    log(`⏩ Extra turn! (${extraTurns} left after this). Draw a card.`);
-    render();
-    return;
+
+  turn = 1 - turn;
+  renderAll();
+
+  if (turn === 1 && !gameOver) {
+    setTimeout(runAITurn, 850);
   }
-  turn = 1;
-  phase = "AI_TURN";
-  render();
-  setTimeout(runAITurn, 950);
 }
 
 function runAITurn() {
-  if (phase === "ROUND_OVER") return;
+  if (gameOver || turn !== 1) return;
+  const ai = players[1];
 
-  // Check if AI wants to call BENCHY!
-  const aiKnownSlots = hands[1].filter(s => s.knownByAI || s.faceUp);
-  const aiKnownSum = aiKnownSlots.reduce((acc, s) => acc + s.card.val, 0);
-  if (finalTurnTriggeredBy === null && aiKnownSlots.length >= 5 && aiKnownSum <= 12) {
-    finalTurnTriggeredBy = 1;
-    log('📣 MAKERBOT AI CALLED "BENCHY!" You get one final turn!');
-    turn = 0;
-    phase = "DRAW";
-    render();
-    return;
-  }
-
-  if (deck.length === 0) reshuffleDiscard();
-  const topDiscard = discardPile[discardPile.length - 1];
-  let card;
-  let tookDiscard = false;
-
-  if (topDiscard && !topDiscard.action && topDiscard.val <= 3) {
-    card = discardPile.pop();
-    tookDiscard = true;
-    log(`🤖 MakerBot AI took ${card.title} (${card.val} pts) from the Scrap Bin.`);
-  } else {
-    card = deck.pop();
-    log("🤖 MakerBot AI drew a card from the Print Queue.");
-  }
-
-  // Handle AI Action Card
-  if (!tookDiscard && card.action) {
-    discardPile.push(card);
-    if (card.action === "SPY") {
-      const unknownIdx = hands[1].findIndex(s => !s.knownByAI && !s.faceUp);
-      if (unknownIdx !== -1) hands[1][unknownIdx].knownByAI = true;
-      log("🤖 MakerBot AI used Bed Level Probe to inspect one of its own cards.");
-    } else if (card.action === "SWAP") {
-      let worstIdx = 0;
-      hands[1].forEach((s, i) => {
-        if ((s.knownByAI || s.faceUp) && s.card.val > hands[1][worstIdx].card.val) worstIdx = i;
-      });
-      const targetOpp = Math.floor(Math.random() * 6);
-      const temp = hands[1][worstIdx];
-      hands[1][worstIdx] = { ...hands[0][targetOpp], knownByAI: false, knownByHuman: false };
-      hands[0][targetOpp] = { ...temp, knownByHuman: temp.faceUp, knownByAI: temp.faceUp };
-      log(`🤖 MakerBot AI used Filament Swap on your slot #${targetOpp + 1}!`);
-    } else if (card.action === "EXTRA") {
-      log("🤖 MakerBot AI used Dual Extruder for extra turns!");
-      render();
-      setTimeout(runAITurn, 900);
-      return;
-    }
-    finishAITurn();
-    return;
-  }
-
-  // Decide whether AI swaps or scraps
-  let highestIdx = -1;
-  let highestVal = card.val;
-  hands[1].forEach((s, i) => {
-    const estVal = (s.knownByAI || s.faceUp) ? s.card.val : 5;
-    if (estVal > highestVal) {
-      highestVal = estVal;
-      highestIdx = i;
-    }
+  // Find unclaimed routes that help AI complete its active tickets
+  const activeTickets = ai.tickets.filter(t => !t.completed);
+  let targetPorts = new Set();
+  activeTickets.forEach(t => {
+    targetPorts.add(t.a);
+    targetPorts.add(t.b);
   });
 
-  if (highestIdx !== -1) {
-    const old = hands[1][highestIdx];
-    discardPile.push(old.card);
-    hands[1][highestIdx] = { card, faceUp: false, knownByAI: true, knownByHuman: tookDiscard };
-    log(`🤖 MakerBot AI swapped a card and scrapped ${old.card.title} (${old.card.val} pts).`);
-  } else {
-    discardPile.push(card);
-    const fdIdx = hands[1].findIndex(s => !s.faceUp);
-    if (fdIdx !== -1) {
-      hands[1][fdIdx].faceUp = true;
-      hands[1][fdIdx].knownByAI = true;
-      hands[1][fdIdx].knownByHuman = true;
-      log(`🤖 MakerBot AI scrapped ${card.title} and flipped ${hands[1][fdIdx].card.title} face-up.`);
+  const affordableRoutes = ROUTES.filter(r => routeOwners[r.id] === undefined && ai.bench >= r.cost);
+  let bestRoute = affordableRoutes.find(r => targetPorts.has(r.a) || targetPorts.has(r.b));
+  if (!bestRoute && ai.bench >= 6 && affordableRoutes.length > 0) {
+    bestRoute = affordableRoutes[0];
+  }
+
+  if (bestRoute) {
+    ai.bench -= bestRoute.cost;
+    routeOwners[bestRoute.id] = 1;
+    log(`🤖 AI Captain deployed ${bestRoute.cost} Benchys to claim ${PORTS[bestRoute.a].name} ↔ ${PORTS[bestRoute.b].name}!`);
+    updatePlayerProgress(1);
+    endTurn();
+    return;
+  }
+
+  if (activeTickets.length === 0 && ticketDeck.length > 0 && ai.tickets.length < 6) {
+    const t = { ...ticketDeck.pop(), completed: false };
+    ai.tickets.push(t);
+    updatePlayerProgress(1);
+    log("🤖 AI Captain drew a new secret Route Card.");
+    endTurn();
+    return;
+  }
+
+  if (ai.reserve > 0 && ai.bench < 12) {
+    const rolled = rollBenchyDie();
+    document.getElementById("dieDisplay").textContent = `🎲 AI Die: ${rolled}`;
+    if (rolled === 0) {
+      log("🤖 AI Captain rolled 0 (spaghetti fail) and printed 0 Benchys.");
+    } else {
+      const added = Math.min(rolled, ai.reserve, 12 - ai.bench);
+      ai.bench += added;
+      ai.reserve -= added;
+      log(`🤖 AI Captain rolled ${rolled} and added +${added} Benchy(s) to its Bench.`);
     }
-  }
-
-  finishAITurn();
-}
-
-function finishAITurn() {
-  if (hands[1].every(c => c.faceUp)) {
-    log("🤖 MakerBot AI flipped all cards face-up! Round ending...");
-    finishRound(null);
+    endTurn();
     return;
   }
-  if (finalTurnTriggeredBy === 0) {
-    finishRound(0);
-    return;
-  }
-  turn = 0;
-  phase = "DRAW";
-  log("Your turn! Draw from Print Queue, take from Scrap Bin, or call BENCHY!");
-  render();
-}
 
-function reshuffleDiscard() {
-  if (discardPile.length <= 1) return;
-  const top = discardPile.pop();
-  deck = [...discardPile];
-  discardPile = [top];
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
-  log("🔄 Reshuffled the Scrap Bin back into the Print Queue!");
-}
-
-function finishRound(caller) {
-  phase = "ROUND_OVER";
-  let s0 = hands[0].reduce((sum, s) => sum + s.card.val, 0);
-  let s1 = hands[1].reduce((sum, s) => sum + s.card.val, 0);
-
-  if (caller === 0 && s0 >= s1) {
-    log(`⚠️ False Alarm! Your score (${s0}) wasn't strictly lower than AI's (${s1}). Your round points are DOUBLED!`);
-    s0 = s0 > 0 ? s0 * 2 : s0 + 10;
-  } else if (caller === 1 && s1 >= s0) {
-    log(`⚠️ AI False Alarm! AI's score (${s1}) wasn't lower than yours (${s0}). AI's points are DOUBLED!`);
-    s1 = s1 > 0 ? s1 * 2 : s1 + 10;
-  }
-
-  totalScores[0] += s0;
-  totalScores[1] += s1;
-
-  document.getElementById("rScore-0").textContent = s0;
-  document.getElementById("rScore-1").textContent = s1;
-  document.getElementById("tScore-0").textContent = totalScores[0];
-  document.getElementById("tScore-1").textContent = totalScores[1];
-
-  log(`📊 Round ${roundNum} Scores — You: ${s0} pts | MakerBot AI: ${s1} pts.`);
-
-  if (roundNum >= 3) {
-    const winner = totalScores[0] < totalScores[1] ? "🏆 YOU WIN ARSCHBENCHYS!" : (totalScores[1] < totalScores[0] ? "🤖 MakerBot AI Wins!" : "🤝 It's a Tie!");
-    log(`🎉 GAME OVER! Final Totals — You: ${totalScores[0]} vs AI: ${totalScores[1]}. ${winner}`);
+  if (affordableRoutes.length > 0) {
+    const fallback = affordableRoutes[0];
+    ai.bench -= fallback.cost;
+    routeOwners[fallback.id] = 1;
+    log(`🤖 AI Captain claimed ${PORTS[fallback.a].name} ↔ ${PORTS[fallback.b].name}.`);
+    updatePlayerProgress(1);
   } else {
-    document.getElementById("btnNextRound").style.display = "inline-block";
+    log("🤖 AI Captain held position at harbor.");
   }
-  render();
+  endTurn();
 }
 
-function startNextRound() {
-  roundNum++;
-  startRound();
+function finishGame() {
+  gameOver = true;
+  const s0 = calculateScore(0, true);
+  const s1 = calculateScore(1, true);
+  renderAll();
+  document.getElementById("btnNewGame").style.display = "inline-block";
+
+  const winner = s0 > s1 ? "🏆 YOU WIN BENCHY SHIPPING CO.!" : (s1 > s0 ? "🤖 AI Captain Wins!" : "🤝 It's a Tie!");
+  log(`🏁 FINAL SCORES (with incomplete route penalties) — You: ${s0} pts | AI Captain: ${s1} pts. ${winner}`);
 }
 
-startRound();
+initGame();
 </script>
 </body>
 </html>
